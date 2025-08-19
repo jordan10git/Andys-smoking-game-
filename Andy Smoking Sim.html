@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Andy Loves to Smoke</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background-color: #222;
+    color: #fff;
+  }
+  button {
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+  }
+  img {
+    width: 150px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<h1>🚬 Cigarette Clicker</h1>
+<p>Puffs: <span id="puffs">0</span> / 20</p>
+<p>Cigarettes Smoked: <span id="cigs">0</span></p>
+<p>Cig Points: <span id="points">0</span></p>
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Cigarette.svg/512px-Cigarette.svg.png" id="cigBtn" alt="Cigarette">
+
+<h2>Upgrades</h2>
+<div id="upgrades"></div>
+
+<script>
+let puffs = 0;
+let puffsPerClick = 1;
+let puffValue = 1;
+let cigs = 0;
+let points = 0;
+
+let helpers = [
+  {name: "Mom", rate: 0, cost: 10, count: 0},
+  {name: "Sammy", rate: 0, cost: 50, count: 0},
+  {name: "Echo", rate: 0, cost: 200, count: 0},
+  {name: "Daddy", rate: 0, cost: 1000, count: 0},
+  {name: "Bear", rate: 0, cost: 5000, count: 0}
+];
+
+let upgrades = [
+  {name: "Increase Puff Strength", cost: 5, effect: () => puffsPerClick++},
+  {name: "Increase Puff Value", cost: 10, effect: () => puffValue++}
+];
+
+function renderUpgrades() {
+  let html = "";
+  upgrades.forEach((u, i) => {
+    html += `<button onclick="buyUpgrade(${i})">${u.name} (${u.cost} pts)</button><br>`;
+  });
+  helpers.forEach((h, i) => {
+    html += `<button onclick="buyHelper(${i})">Hire ${h.name} (${h.cost} pts) — ${h.count} owned</button><br>`;
+  });
+  document.getElementById("upgrades").innerHTML = html;
+}
+
+function buyUpgrade(i) {
+  let u = upgrades[i];
+  if (points >= u.cost) {
+    points -= u.cost;
+    u.effect();
+    u.cost = Math.floor(u.cost * 1.5);
+    updateUI();
+    renderUpgrades();
+  }
+}
+
+function buyHelper(i) {
+  let h = helpers[i];
+  if (points >= h.cost) {
+    points -= h.cost;
+    h.count++;
+    h.rate++;
+    h.cost = Math.floor(h.cost * 1.8);
+    updateUI();
+    renderUpgrades();
+  }
+}
+
+document.getElementById("cigBtn").addEventListener("click", () => {
+  puffs += puffsPerClick * puffValue;
+  checkCig();
+  updateUI();
+});
+
+function checkCig() {
+  while (puffs >= 20) {
+    puffs -= 20;
+    cigs++;
+    points++;
+  }
+}
+
+function updateUI() {
+  document.getElementById("puffs").textContent = Math.floor(puffs);
+  document.getElementById("cigs").textContent = cigs;
+  document.getElementById("points").textContent = points;
+}
+
+function gameLoop() {
+  helpers.forEach(h => {
+    puffs += h.rate * puffValue * 0.1; // 0.1 puffs per tick
+  });
+  checkCig();
+  updateUI();
+}
+
+renderUpgrades();
+setInterval(gameLoop, 100); // 10 ticks/sec
+</script>
+</body>
+</html>
